@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#070b16" />
-    <meta name="description" content="Neon Rush — a fast 3D endless driving game. Dodge traffic and survive the neon highway." />
-    <title>NEON RUSH — 3D Highway</title>
+    <meta name="theme-color" content="#101b22" />
+    <meta name="description" content="NEON RUSH — a lightweight 3D open-world driving game. Take a hypercar off-road, explore, and switch cameras." />
+    <title>NEON RUSH — Open World Drive</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -16,63 +16,59 @@
         <div class="hud-top">
           <div class="brand"><span class="brand-mark">N</span><span>NEON<span class="brand-accent">RUSH</span></span></div>
           <div class="hud-stats">
-            <div class="stat"><span class="stat-label">DISTANCE</span><strong id="score">000000</strong></div>
-            <div class="stat"><span class="stat-label">BEST RUN</span><strong id="best">000000</strong></div>
-            <div class="stat speed-stat"><span class="stat-label">SPEED</span><strong><span id="speed">120</span><small> KM/H</small></strong></div>
+            <div class="stat"><span class="stat-label">DISTANCE</span><strong><span id="distance">0.00</span><small> KM</small></strong></div>
+            <div class="stat speed-stat"><span class="stat-label">SPEED</span><strong><span id="speed">0</span><small> KM/H</small></strong></div>
           </div>
-          <button id="pause-button" class="icon-button" aria-label="Pause game" title="Pause (P)">
-            <span class="pause-symbol">Ⅱ</span>
-          </button>
+          <div class="hud-actions">
+            <button id="camera-toggle" class="cam-button" title="Switch camera (C)"><span id="camera-mode">CHASE CAM</span><i>C</i></button>
+            <button id="pause-button" class="icon-button" aria-label="Pause game" title="Pause (P)">Ⅱ</button>
+          </div>
         </div>
-        <div class="progress-track"><div id="progress-fill"></div></div>
-        <div class="hud-bottom"><span><i class="keycap">A</i> <i class="keycap">D</i> OR <i class="keycap">←</i> <i class="keycap">→</i> <span class="muted">CHANGE LANE</span></span><span class="bottom-right">DON'T TOUCH THE BARRIERS</span></div>
+        <div class="hud-bottom">
+          <span class="coords" id="coordinates">X 0 / Z 0</span>
+          <span class="control-legend"><i class="keycap">W</i><i class="keycap">A</i><i class="keycap">S</i><i class="keycap">D</i> DRIVE <span class="legend-divider">·</span> <i class="keycap">C</i> CAMERA</span>
+          <span class="camera-hint" id="camera-hint">CHASE CAM</span>
+        </div>
       </div>
 
       <div id="start-screen" class="screen-layer">
         <div class="screen-grid"></div>
         <div class="screen-content">
-          <div class="eyebrow"><span class="eyebrow-line"></span> ARCADE DRIVING // 001 <span class="eyebrow-line"></span></div>
-          <div class="hero-title">NEON<br /><span>RUSH</span><b class="title-dot">.</b></div>
-          <p class="hero-subtitle">THE HIGHWAY DOESN'T WAIT.</p>
-          <p class="intro-copy">Pick your lane. Read the road. Stay alive.<br />How far can you make it?</p>
+          <div class="eyebrow"><span class="eyebrow-line"></span> OPEN WORLD // FREE ROAM <span class="eyebrow-line"></span></div>
+          <div class="hero-title">FREE<br /><span>DRIVE</span><b class="title-dot">.</b></div>
+          <p class="hero-subtitle">NO TRACK. NO LIMITS.</p>
+          <p class="intro-copy">Take the hypercar anywhere.<br />Explore the roads, fields and open countryside.</p>
           <button id="start-button" class="main-button"><span>START ENGINE</span><span class="button-arrow">↗</span></button>
-          <div class="controls-hint"><span><i class="keycap">A</i> <i class="keycap">D</i></span><span>OR</span><span><i class="keycap">←</i> <i class="keycap">→</i></span><span class="hint-text">TO STEER</span></div>
+          <div class="controls-hint"><span><i class="keycap">W</i><i class="keycap">A</i><i class="keycap">S</i><i class="keycap">D</i></span><span>DRIVE</span><span class="hint-separator">/</span><i class="keycap">C</i><span class="hint-text">SWITCH CAMERA</span></div>
         </div>
-        <div class="screen-footer"><span>3D ENDLESS DRIVER</span><span>NO BRAKES. NO MERCY.</span><span>WEB EDITION</span></div>
+        <div class="screen-footer"><span>PROCEDURAL OPEN WORLD</span><span>CHASE + FIRST PERSON CAM</span><span>WEB EDITION</span></div>
       </div>
 
       <div id="pause-screen" class="screen-layer hidden">
         <div class="screen-grid"></div>
         <div class="screen-content compact-content">
-          <div class="eyebrow"><span class="eyebrow-line"></span> TAKE A BREATHER <span class="eyebrow-line"></span></div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> ENGINE IDLING <span class="eyebrow-line"></span></div>
           <div class="panel-title">PAUSED<span class="title-dot">.</span></div>
-          <p class="intro-copy">The road can wait. For a second.</p>
-          <button id="resume-button" class="main-button"><span>BACK TO THE ROAD</span><span class="button-arrow">↗</span></button>
+          <p class="intro-copy">Your world is waiting. Take your time.</p>
+          <button id="resume-button" class="main-button"><span>BACK TO DRIVING</span><span class="button-arrow">↗</span></button>
           <p class="small-hint">PRESS P OR ESC TO RESUME</p>
         </div>
       </div>
 
-      <div id="gameover-screen" class="screen-layer hidden">
-        <div class="screen-grid"></div>
-        <div class="screen-content compact-content">
-          <div class="eyebrow danger-eyebrow"><span class="eyebrow-line"></span> RUN TERMINATED <span class="eyebrow-line"></span></div>
-          <div class="panel-title">WIPE<span class="danger-text">OUT</span><b class="title-dot">.</b></div>
-          <p class="intro-copy">The highway won this round.</p>
-          <div class="result-box">
-            <div><span class="stat-label">DISTANCE</span><strong id="final-score">000000</strong></div>
-            <div><span class="stat-label">BEST RUN</span><strong id="final-best">000000</strong></div>
+      <div id="mobile-controls" class="mobile-controls hidden">
+        <div class="drive-pad">
+          <button class="steer-button side-control" data-drive-key="a" aria-label="Steer left">‹</button>
+          <div class="pedal-controls">
+            <button class="steer-button" data-drive-key="w" aria-label="Accelerate">↑</button>
+            <button class="steer-button reverse-button" data-drive-key="s" aria-label="Reverse">↓</button>
           </div>
-          <button id="restart-button" class="main-button"><span>TRY AGAIN</span><span class="button-arrow">↗</span></button>
-          <p class="small-hint">PRESS ENTER TO RESTART</p>
+          <button class="steer-button side-control" data-drive-key="d" aria-label="Steer right">›</button>
         </div>
+        <button id="mobile-camera-button" class="mobile-camera-button">CAM <b>C</b></button>
       </div>
 
-      <div id="mobile-controls" class="mobile-controls hidden">
-        <button id="left-button" class="steer-button" aria-label="Move left">‹</button>
-        <button id="right-button" class="steer-button" aria-label="Move right">›</button>
-      </div>
-      <div id="loading" class="loading"><span class="loader-mark">N</span><span>BUILDING THE HIGHWAY</span></div>
-      <div id="error-message" class="error-message hidden">Your browser could not start 3D graphics. Try enabling hardware acceleration or use a different browser.</div>
+      <div id="loading" class="loading"><span class="loader-mark">N</span><span>GENERATING OPEN WORLD</span></div>
+      <div id="error-message" class="error-message hidden">Your browser could not start 3D graphics. Try enabling hardware acceleration or use a browser with WebGL support.</div>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>

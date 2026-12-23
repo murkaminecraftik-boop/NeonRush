@@ -1,6 +1,6 @@
-# NEON RUSH — 3D Highway
+# NEON RUSH — Open World Drive
 
-A 3D endless-driving browser game built with Three.js and Vite. It is a **static website**, so it does not need a backend, database, Docker, or an always-running server.
+A lightweight 3D free-roam driving game built with Three.js and Vite. Drive an original hypercar across an endless procedural countryside, explore a repeating road network, and switch between chase and first-person cockpit cameras. The landscape streams in small chunks around the car, so there is no giant map download.
 
 ## Play locally
 
@@ -13,7 +13,7 @@ npm run dev
 
 Open the local URL printed by Vite (usually `http://localhost:5173`).
 
-Create a production build:
+Create and preview a production build:
 
 ```bash
 npm run build
@@ -22,31 +22,34 @@ npm run preview
 
 ## Controls
 
-- **A / D** or **← / →** — move one lane left or right.
+- **W / ↑** — accelerate.
+- **S / ↓** — brake, then reverse.
+- **A / ←** and **D / →** — steer.
+- **Space** — handbrake.
+- **C** — toggle chase camera / first-person cockpit camera.
 - **P** or **Esc** — pause / resume.
-- **Enter** — start or restart.
-- On phones and tablets, use the on-screen arrow buttons.
+- On phones and tablets, use the on-screen steering and pedal controls; tap **CAM** to switch views.
 
-The aim is to dodge the barriers, drums, and cones for as long as possible. The speed increases over time. Your best distance is saved in the browser on that device.
+## World and performance
+
+- Endless, chunk-streamed open landscape with grass, trees, rocks and a connected grid of roads.
+- The scene keeps a 5 × 5 chunk area around the car; chunks outside that area are removed.
+- Vegetation is rendered with instanced meshes to keep draw calls low.
+- No large terrain textures, external map tiles, backend, database, Docker, or real-time shadow maps.
+- Three.js is bundled locally at build time; the game does not fetch its 3D engine from a runtime CDN.
 
 ## Deploy to Render (free static site)
 
-This repository already includes `render.yaml` with the correct static-site settings.
+This repository includes `render.yaml` configured as a Render static site.
 
-1. Create a new GitHub repository and upload the contents of this folder (the `package.json`, `package-lock.json`, `src/`, and `render.yaml` must be at the repository root).
-2. In Render, choose **New → Blueprint** and connect that GitHub repository.
-3. Render reads `render.yaml`. Review the proposed service and deploy it.
-4. Once the deploy finishes, open the generated `https://....onrender.com` URL.
+1. Create a GitHub repository and upload the contents of this folder (`package.json`, `src/`, `index.html`, and `render.yaml` must be at the repository root).
+2. In Render, choose **New → Blueprint** and connect the repository.
+3. Render reads `render.yaml`; review the static-site service and deploy it.
+4. Open the generated `https://....onrender.com` URL when the deploy finishes.
 
-You can also create it manually as a **Static Site**:
+You can also create it manually as a **Static Site** with:
 
 - Build command: `npm install && npm run build`
 - Publish directory: `dist`
 
-No environment variables or payment details are required by this project. Render's free-plan availability and account requirements are controlled by Render and may change.
-
-## Notes
-
-- Three.js is installed as a project dependency and bundled during the build; the game does not fetch its 3D engine from a runtime CDN.
-- The font is loaded from Google Fonts. If that connection is unavailable, the page falls back to system fonts.
-- The project uses WebGL. A browser with hardware acceleration / WebGL support is required.
+The game has no server process or paid backend. Render's current free-plan availability and account requirements are controlled by Render and may change.
