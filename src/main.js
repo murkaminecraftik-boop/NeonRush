@@ -22,6 +22,8 @@ let car, wheelParts = [], worldChunks = new Map();
 let state = 'loading';
 let cameraMode = 'chase';
 let steeringVisual = 0;
+let reverseCameraBlend = 0;
+let cameraCut = true;
 let speed = 0;
 let distanceTravelled = 0;
 let topSpeed = readSavedTopSpeed();
@@ -36,6 +38,9 @@ const cameraPositionTarget = new THREE.Vector3();
 const cameraLookTarget = new THREE.Vector3();
 const cameraForwardScratch = new THREE.Vector3();
 const cameraRightScratch = new THREE.Vector3();
+const cameraOffsetScratch = new THREE.Vector3();
+const cockpitPositionScratch = new THREE.Vector3();
+const cockpitLookScratch = new THREE.Vector3();
 const forward = new THREE.Vector3();
 const dummy = new THREE.Object3D();
 
@@ -132,12 +137,8 @@ function createCar() {
   addBox(group, [1.72, 0.11, 0.52], [0, 0.38, -2.0], carbon);
   for (const x of [-0.58, -0.2, 0.2, 0.58]) addBox(group, [0.045, 0.16, 0.46], [x, 0.29, -1.9], rimDark);
 
-  // Teardrop cockpit: tinted shell, a distinct roof, and transparent windscreen for the cockpit camera.
-  const cabinShape = [
-    [-0.67, 0.73], [-0.54, 0.94], [-0.34, 1.34], [-0.22, 1.43],
-    [0.22, 1.43], [0.34, 1.34], [0.58, 0.94], [0.69, 0.73]
-  ];
-  createProfileBody(1.96, cabinShape, glass, 0.025).position.z = -0.2;
+  // Open cockpit glazing: use individual glass panels rather than a solid extruded canopy.
+  // The old solid transparent canopy enclosed the camera and made the cockpit view look external.
   addBox(group, [0.78, 0.065, 0.92], [0, 1.42, -0.24], paintDark);
   // Front windscreen panel, kept lightly transparent so cockpit view remains clear.
   const windscreen = new THREE.Mesh(new THREE.PlaneGeometry(1.19, 0.59), glass);
@@ -466,6 +467,8 @@ function startGame() {
   elapsed = 0;
   yaw = 0;
   steeringVisual = 0;
+  reverseCameraBlend = 0;
+  cameraCut = true;
   playerPosition.set(0, 0, 0);
   car.position.set(0, 0.005, 0);
   car.rotation.set(0, 0, 0);
@@ -499,6 +502,8 @@ function updateCameraLabel() {
 
 function toggleCamera() {
   cameraMode = cameraMode === 'chase' ? 'cockpit' : 'chase';
+  // Cut directly to the new camera position so it never interpolates through the car body.
+  cameraCut = true;
   updateCameraLabel();
 }
 
@@ -519,9 +524,12 @@ function updateDriving(delta) {
   }
   if (handbrake && (throttle || reverse)) speed *= Math.max(0, 1 - 2.4 * delta);
 
-  const steeringInput = (steerRight ? 1 : 0) - (steerLeft ? 1 : 0);
+  // The car's nose points along local +Z. From behind that direction, the driver's
+  // right-hand side is world -X, so a right input must decrease yaw (not increase it).
+  const steeringInput = (steerLeft ? 1 : 0) - (steerRight ? 1 : 0);
   steeringVisual = damp(steeringVisual, steeringInput, 10, delta);
   const steeringAuthority = Math.min(Math.abs(speed) / 5, 1);
+  // Steering naturally reverses its yaw effect while backing up.
   const turnRate = 1.55 * steeringAuthority * (speed < -0.2 ? -1 : 1);
   yaw += steeringInput * turnRate * delta;
 
@@ -546,24 +554,41 @@ function updateDriving(delta) {
 
 function updateCamera(delta) {
   const cameraForward = cameraForwardScratch.set(Math.sin(yaw), 0, Math.cos(yaw));
-  const right = cameraRightScratch.set(cameraForward.z, 0, -cameraForward.x);
+  // With the car facing local +Z, driver's right is forward × up = (-X, 0, 0).
+  const right = cameraRightScratch.set(-cameraForward.z, 0, cameraForward.x);
   const previousFov = camera.fov;
+
   if (cameraMode === 'chase') {
-    cameraPositionTarget.copy(playerPosition)
-      .addScaledVector(cameraForward, -9.4)
-      .addScaledVector(right, steeringVisual * -0.7);
-    cameraPositionTarget.y += 4.5;
-    cameraLookTarget.copy(playerPosition).addScaledVector(cameraForward, 7.5);
-    cameraLookTarget.y += 1.0;
-    camera.fov = damp(camera.fov, 68, 5, delta);
+    // Only swing around once the car is actually moving backwards, not while braking.
+    reverseCameraBlend = damp(reverseCameraBlend, speed < -1.0 ? 1 : 0, 3.2, delta);
+    // Orbit around the car in a smooth half-circle instead of cutting through its body.
+    // Normal driving: behind the car. Reversing: smoothly moves to its front.
+    const orbit = reverseCameraBlend * Math.PI;
+    cameraOffsetScratch.copy(cameraForward).multiplyScalar(-Math.cos(orbit))
+      .addScaledVector(right, Math.sin(orbit)).multiplyScalar(6.65);
+    cameraPositionTarget.copy(playerPosition).add(cameraOffsetScratch);
+    cameraPositionTarget.y += 2.45;
+
+    cameraLookTarget.copy(playerPosition);
+    cameraLookTarget.y += 0.92;
+    // Keep a little road context in the forward chase view; during reverse look at the car.
+    if (reverseCameraBlend < 0.15) cameraLookTarget.addScaledVector(cameraForward, 2.5);
+    camera.fov = damp(camera.fov, reverseCameraBlend > 0.5 ? 72 : 70, 5, delta);
   } else {
-    cameraPositionTarget.copy(playerPosition).addScaledVector(cameraForward, 0.34);
-    cameraPositionTarget.y += 1.19;
-    cameraLookTarget.copy(playerPosition).addScaledVector(cameraForward, 30);
-    cameraLookTarget.y += 0.95;
+    reverseCameraBlend = 0;
+    // Driver eye point: inside the roofline, behind the windshield and above the dash.
+    // localToWorld keeps the camera locked to the exact cockpit position as the car turns.
+    cameraPositionTarget.copy(car.localToWorld(cockpitPositionScratch.set(0, 1.13, -0.34)));
+    cameraLookTarget.copy(car.localToWorld(cockpitLookScratch.set(0, 1.02, 28)));
     camera.fov = damp(camera.fov, 82, 5, delta);
   }
-  camera.position.lerp(cameraPositionTarget, 1 - Math.exp(-7.5 * delta));
+
+  if (cameraCut) {
+    camera.position.copy(cameraPositionTarget);
+    cameraCut = false;
+  } else {
+    camera.position.lerp(cameraPositionTarget, 1 - Math.exp(-8.5 * delta));
+  }
   camera.lookAt(cameraLookTarget);
   if (Math.abs(camera.fov - previousFov) > 0.001) camera.updateProjectionMatrix();
 }

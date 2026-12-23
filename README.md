@@ -26,7 +26,8 @@ npm run preview
 - **S / ↓** — brake, then reverse.
 - **A / ←** and **D / →** — steer.
 - **Space** — handbrake.
-- **C** — toggle chase camera / first-person cockpit camera.
+- **C** — toggle the close chase camera / true in-cabin driver camera.
+- When moving in reverse, the chase camera smoothly orbits around to the front of the car.
 - **P** or **Esc** — pause / resume.
 - On phones and tablets, use the on-screen steering and pedal controls; tap **CAM** to switch views.
 
@@ -34,6 +35,9 @@ npm run preview
 
 - Endless, chunk-streamed open landscape with grass, trees, rocks and a connected grid of roads.
 - The scene keeps a 5 × 5 chunk area around the car; chunks outside that area are removed.
+- The cockpit camera is positioned inside the cabin, behind the windscreen and above the dashboard.
+- Steering is aligned to the driver perspective: D/Right turns right, A/Left turns left.
+- The chase camera is lower and closer, with a smooth front-side orbit while reversing.
 - Vegetation is rendered with instanced meshes to keep draw calls low.
 - No large terrain textures, external map tiles, backend, database, Docker, or real-time shadow maps.
 - Three.js is bundled locally at build time; the game does not fetch its 3D engine from a runtime CDN.
